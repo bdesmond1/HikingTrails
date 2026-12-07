@@ -33,8 +33,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>HikeTrails uses the camera so you can take a photo of your hike.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>HikeTrails uses your location to find trails near you.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>HikeTrails lets you choose a photo of your hike from your library.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
