@@ -24,7 +24,7 @@ Everything is saved on the phone, so your hikes are still there after you close 
 - AsyncStorage for saving data
 - TrailAPI on RapidAPI for trail data
 - Libraries for location, the camera/photo library, pickers, the date picker and saving files
-- Jest for testing
+- Jest for testing (done with AI)
 
 ## How to run it
 1. Sign up for TrailAPI on RapidAPI (the free plan works) and get your API key
@@ -71,7 +71,8 @@ npm test
 npm run lint
 ```
 There are 77 tests covering the API, saving data, and how each screen behaves (like the
-form checks, tap vs. double tap, and saving and deleting hikes).
+form checks, tap vs. double tap, and saving and deleting hikes). Testing was done with AI to ensure
+there were no issues throughout.
 
 ## Problems I ran into
 - **TrailAPI has a request limit.** I save each response for an hour and show the saved
