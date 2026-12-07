@@ -1,50 +1,27 @@
-# Stock Watcher
+# HikeTrails
 
-A React Native app for looking up stocks, watching tickers, and making paper trades.
-It uses the [Alpha Vantage](https://www.alphavantage.co) API.
+A React Native app for finding hiking trails near you and logging the hikes you finish.
+Trail data comes from [TrailAPI](https://rapidapi.com/trailapi/api/trailapi) on RapidAPI.
 
 ## Screens
-- **Search**: looks up tickers with `SYMBOL_SEARCH`
-- **Detail**: shows the current price and daily change (`GLOBAL_QUOTE`) plus a 100-day chart (`TIME_SERIES_DAILY`),
-  a stats grid, and a chart signal (see below)
-- **Buy** (modal): takes a share count and saves a paper trade
-- **My Watchlist**: saved tickers and trades, loaded from AsyncStorage
+- **Onboarding**: shown on first launch. Asks for first name, last name, age and experience
+  level (Beginner, Intermediate, Advanced), and asks for location access
+- **Nearby Trails**: trails within 10, 25 or 50 miles of you, showing picture, length,
+  difficulty, rating, city and state. Pull down to refresh, double tap to favorite,
+  tap to open the trail
+- **Trail Detail**: every field TrailAPI has for a trail, a link to the full trail page,
+  and a **Log This Hike** button
+- **Log Hike**: date, a camera photo, your 1–5 star rating, whether the difficulty matched
+  the listing, and notes
+- **My Hikes**: your logged hikes, newest first, saved on the device. Long press to delete
+- **Profile**: your details (editable) and stats: total hikes, average rating, favorite trails
 
-## Project layout
-```
-App.js                      navigation (tabs + stack + modal)
-src/config.js               API key, base URL, cache times
-src/api/alphaVantage.js     every API call goes through the cache + rate-limit handling here
-src/storage/portfolio.js    watchlist + trades in AsyncStorage
-src/analysis/chartStats.js  stats + trend signal from the daily closes
-src/theme.js                colors, formatMoney, timeAgo
-src/screens/                Search, Detail, Buy, Watchlist
-src/components/             PriceChart, ChartStats, ConfirmModal
-__tests__/                  Jest tests (API cache, chart stats, app render)
-```
-
-## Stats and chart signal
-The Detail screen works these out from the daily closes it already downloads for the
-chart, so they cost no extra API calls:
-
-- **Stats**: period change, distance from the period high, high, low, average,
-  50-day average, RSI (14-day, Wilder's smoothing) and annualized volatility
-- **Chart signal**: each rule adds or subtracts a point, and every point is listed
-  on screen with its reason:
-  - up or down over the period
-  - price above or below its 50-day average
-  - 20-day average above or below the 50-day
-  - RSI of 70 or more (overbought, −1) or 30 or less (oversold, +1)
-
-  A score of +2 or more shows "Trend looks strong", −2 or less "Trend looks weak",
-  anything else "Mixed signals". High volatility (35%+ a year) and a drop of 20%+
-  from a peak are shown as warnings but don't change the score.
-
-The signal looks at price only. It knows nothing about earnings, valuation or news.
+A bottom tab bar switches between Nearby Trails, My Hikes and Profile.
 
 ## Setup
-1. Get a free key at https://www.alphavantage.co/support/#api-key
-2. `cp .env.example .env`, then set `ALPHA_VANTAGE_API_KEY=your_key` (keep `demo` while developing)
+1. Subscribe to TrailAPI on RapidAPI and copy your key
+2. `cp .env.example .env`, then set `TRAIL_API_KEY=your_key` and
+   `TRAIL_API_HOST=trailapi-trailapi.p.rapidapi.com`
 3. `npm install`, then `cd ios && bundle exec pod install && cd ..`
 4. `npm start -- --reset-cache`, then `npm run ios` or `npm run android`
 
@@ -69,7 +46,6 @@ the NDK (about 1 GB) and can sit at `0% CONFIGURING` for several minutes; later 
 
 
 ## Rate limits
-A free key allows 25 requests a day and 5 a minute. Every response is saved with a timestamp
-and reused for 15 minutes (search results for 24 hours). If Alpha Vantage replies with a
-rate-limit message, the app shows the last saved copy. Pull down on a stock page to skip
-the cache and fetch fresh data (this uses API calls).
+TrailAPI's free RapidAPI plan has a request limit, so every response is saved with a timestamp
+and reused for an hour. If the API is unreachable or rate-limited, the app shows the last
+saved copy. Pull down on a list or trail to skip the cache and fetch fresh data.

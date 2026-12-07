@@ -1,13 +1,15 @@
 /**
- * Stock Watchlist app
+ * HikeTrails app: find nearby hiking trails and log your hikes.
  *
- * Navigation layout:
+ * Navigation layout (target; screens are being migrated from the stock app):
  *   Root stack
+ *   ├── Onboarding          (name, age, experience level, location access)
  *   ├── Tabs
- *   │   ├── Search      (look up a ticker)
- *   │   └── Watchlist   (saved tickers + paper trades)
- *   ├── Detail          (price, daily change, chart) ← gets { symbol }
- *   └── Buy (modal)     (share-count form)           ← gets { symbol, price }
+ *   │   ├── NearbyTrails    (trails near you, radius picker)
+ *   │   ├── MyHikes         (logged hikes, newest first)
+ *   │   └── Profile         (user info + stats)
+ *   ├── TrailDetail         (all trail info)          ← gets { trailId }
+ *   └── LogHike (modal)     (date, photo, rating...)  ← gets { trailId, trailName, listedDifficulty }
  *
  * @format
  */
