@@ -66,8 +66,8 @@ Use two terminals in the project folder:
 npm start -- --reset-cache                   # terminal 1: Metro, leave it running
 npm run ios -- --simulator "iPhone 17"       # terminal 2: build and open the simulator
 ```
-- **The simulator has no GPS.** Set a location in the Simulator menu bar:
-  **Features → Location → Custom Location…**, then pull down on Nearby Trails to refresh
+- **The simulator has no GPS.** Give it a location before opening Nearby Trails:
+  see [Setting the device location](#setting-the-device-location)
 - **The simulator has no camera.** Use **Library** on the Log Hike screen. To add photos,
   drag an image from Finder onto the simulator window
 - To see onboarding again, long press the app icon, choose **Remove App**, and run
@@ -89,7 +89,40 @@ One-time setup on macOS:
 
 Start the emulator, then run `npm run android` with Metro running. The first build downloads
 the NDK (about 1 GB) and can sit at `0% CONFIGURING` for several minutes; later builds are faster.
-Set the emulator's location in **⋯ (Extended controls) → Location**.
+To build only for the running emulator (much faster), use `npm run android -- --active-arch-only`.
+Run one Android build at a time: two builds at once break each other's files.
+
+The emulator has no GPS either: see [Setting the device location](#setting-the-device-location).
+
+### Setting the device location
+Simulators and emulators don't know where you are, so Nearby Trails shows trails around
+whatever location the device is set to. Pick the coordinates you want first: in Google Maps,
+right-click a spot and click the coordinates at the top of the menu to copy them
+(e.g. `39.9727, -105.2831` is Boulder, CO). The first number is the latitude, the second the
+longitude.
+
+**iOS simulator**
+- Menu: click the simulator window so the Mac's menu bar says **Simulator**, then choose
+  **Features → Location → Custom Location…**, enter the latitude and longitude, and click **OK**
+- Or from a terminal (latitude first):
+  ```sh
+  xcrun simctl location booted set 39.9727,-105.2831
+  ```
+- **Features → Location → None** (or `xcrun simctl location booted clear`) removes the location,
+  which is a quick way to check the "location unavailable" message
+
+**Android emulator**
+- Toolbar: click **⋯** (Extended controls) on the emulator's side toolbar, open **Location**,
+  search for a place or click on the map, then click **Set Location**
+- Or from a terminal. Note the order: **longitude first**, then latitude:
+  ```sh
+  adb emu geo fix -105.2831 39.9727
+  ```
+
+**Then reload the trails.** The app reuses a location it already has for up to 5 minutes, so
+pulling down on Nearby Trails right after a change may still show the old area. To see the new
+area straight away, close the app completely (swipe it away) and reopen it. Pulling down after
+5 minutes also works.
 
 ## Tests and linting
 ```sh

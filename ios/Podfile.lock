@@ -1739,7 +1739,7 @@ PODS:
     - React-utils (= 0.87.1)
     - ReactNativeDependencies
   - ReactNativeDependencies (0.87.1)
-  - ReactNativeFs (2.41.0):
+  - ReactNativeFs (2.40.3):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2230,7 +2230,7 @@ SPEC CHECKSUMS:
   ReactCodegen: 13d2ebfe2d8f1200052509b4fc4abf7a6825a7fc
   ReactCommon: 749169e12aa3461a3df3656a00e48dbe0456b2d6
   ReactNativeDependencies: 94c922c39e0e6150ee9ad05e2ca1946e0ef55783
-  ReactNativeFs: 9bd500133180515a2329d9ac8f1e2675f5eeee10
+  ReactNativeFs: 0310452a59bd4f0ab505d23a492e1c74e4af082c
   RNCPicker: 6fce675557b64be7cd1c8e96efc38fc704dcc9f5
   RNDateTimePicker: 03060c68fb3dc96486a17cbf0d679f61d2bbdca1
   RNScreens: fd649b2059b4c136530f10e8001464b69cb634f4
