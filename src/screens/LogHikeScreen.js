@@ -17,6 +17,7 @@ import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import StarRating from '../components/StarRating';
 import { DIFFICULTY_MATCH } from '../constants';
 import { addHike } from '../storage/hikes';
+import { formatHikeDate } from '../utils/date';
 import { colors } from '../theme';
 
 const PHOTO_OPTIONS = { mediaType: 'photo', quality: 0.7, maxWidth: 1600, maxHeight: 1600 };
@@ -42,9 +43,6 @@ function readPickerResult(res) {
   const uri = res.assets?.[0]?.uri;
   return uri ? { uri } : {};
 }
-
-export const formatHikeDate = date =>
-  date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
 export default function LogHikeScreen({ route, navigation }) {
   // Passed from Trail Detail
