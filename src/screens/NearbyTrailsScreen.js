@@ -11,7 +11,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import TrailRow from '../components/TrailRow';
 import { getNearbyTrails } from '../api/trailApi';
-import { getCurrentPosition, requestLocationPermission } from '../location';
+import { getCurrentPosition, ensureLocationPermission } from '../location';
 import { getUser } from '../storage/user';
 import { getFavorites, toggleFavorite } from '../storage/favorites';
 import { RADIUS_OPTIONS, DEFAULT_RADIUS } from '../config';
@@ -57,7 +57,7 @@ export default function NearbyTrailsScreen({ navigation }) {
       setError('');
       setLocationDenied(false);
       try {
-        const granted = await requestLocationPermission();
+        const granted = await ensureLocationPermission();
         if (!granted) {
           const e = new Error(
             'Location access is off. Turn it on in Settings to see nearby trails.',

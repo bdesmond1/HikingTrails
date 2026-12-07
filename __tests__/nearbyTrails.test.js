@@ -4,14 +4,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Linking } from 'react-native';
 import NearbyTrailsScreen from '../src/screens/NearbyTrailsScreen';
 import { getNearbyTrails } from '../src/api/trailApi';
-import { requestLocationPermission } from '../src/location';
+import { ensureLocationPermission, getCurrentPosition } from '../src/location';
 import { saveUser } from '../src/storage/user';
 import { getFavorites } from '../src/storage/favorites';
 import { formatLength, formatRating } from '../src/components/TrailRow';
 
 jest.mock('../src/api/trailApi', () => ({ getNearbyTrails: jest.fn() }));
 jest.mock('../src/location', () => ({
-  requestLocationPermission: jest.fn(() => Promise.resolve(true)),
+  ensureLocationPermission: jest.fn(() => Promise.resolve(true)),
   getCurrentPosition: jest.fn(() => Promise.resolve({ lat: 39.97, lon: -105.28 })),
 }));
 // Run focus effects like a normal effect (no NavigationContainer in tests)
@@ -127,7 +127,7 @@ test('taps on two different trails are two single taps', async () => {
 });
 
 test('location denied shows Open Settings', async () => {
-  requestLocationPermission.mockResolvedValueOnce(false);
+  ensureLocationPermission.mockResolvedValueOnce(false);
   const spy = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
   const { byId, texts } = await render();
   expect(getNearbyTrails).not.toHaveBeenCalled();
@@ -135,6 +135,14 @@ test('location denied shows Open Settings', async () => {
   const button = byId('openSettings');
   await act(async () => button.props.onPress());
   expect(spy).toHaveBeenCalled();
+});
+
+test('denied reported by getCurrentPosition (iOS) also shows Open Settings', async () => {
+  const denied = Object.assign(new Error('Location access is off.'), { denied: true });
+  getCurrentPosition.mockRejectedValueOnce(denied);
+  const { byId } = await render();
+  expect(getNearbyTrails).not.toHaveBeenCalled();
+  expect(byId('openSettings')).toBeDefined();
 });
 
 test('API error shows the message and a Try again button', async () => {
