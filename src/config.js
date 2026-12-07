@@ -5,3 +5,7 @@ export const API_HOST = TRAIL_API_HOST || '';
 export const BASE_URL = `https://${API_HOST}`;
 
 export const CACHE_TTL_MS = 60 * 60 * 1000; // reuse saved results for 1 hour
+
+// Search radius choices on the Nearby Trails screen, in miles
+export const RADIUS_OPTIONS = [10, 25, 50];
+export const DEFAULT_RADIUS = 25;

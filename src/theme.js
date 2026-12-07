@@ -1,16 +1,14 @@
 export const colors = {
-  primary: '#007AFF',
-  up: '#1A9E55',
-  down: '#D93B3B',
+  primary: '#2E7D32', // forest green
+  success: '#1A9E55',
+  danger: '#D93B3B',
+  star: '#F5A623', // star ratings
   muted: '#666666',
   border: '#DDDDDD',
-  boxBorder: '#CCCCCC', // bordered boxes, as in the original weather app
+  boxBorder: '#CCCCCC',
   background: '#FFFFFF',
   disabled: '#AAAAAA',
 };
-
-export const formatMoney = n =>
-  '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // "Updated 4 min ago" text for cached data
 export function timeAgo(timestamp) {

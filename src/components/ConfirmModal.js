@@ -30,7 +30,7 @@ export default function ConfirmModal({
             <Pressable
               style={[
                 styles.button,
-                { backgroundColor: destructive ? colors.down : colors.primary },
+                { backgroundColor: destructive ? colors.danger : colors.primary },
               ]}
               onPress={onConfirm}
             >
