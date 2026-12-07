@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import { colors } from '../theme';
 
-// Reusable yes/no popup, e.g. "Remove AAPL from watchlist?"
+// Reusable yes/no popup, e.g. "Delete this hike?"
 export default function ConfirmModal({
   visible,
   title,
