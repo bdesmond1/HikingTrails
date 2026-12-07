@@ -90,3 +90,50 @@ test('getTrail returns one trail and throws when missing', async () => {
   mockFetch({ results: 0, data: [] });
   await expect(getTrail('999')).rejects.toThrow('not found');
 });
+
+describe('request time limit', () => {
+  // A fetch that never answers, but rejects when aborted (like the real one)
+  const hangingFetch = () => {
+    global.fetch = jest.fn(
+      (url, { signal }) =>
+        new Promise((resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('Aborted')));
+        }),
+    );
+  };
+
+  afterEach(() => jest.useRealTimers());
+
+  test('gives up after 15 seconds with a readable error and aborts the request', async () => {
+    jest.useFakeTimers();
+    hangingFetch();
+    // Catch now so the rejection isn't reported as unhandled while timers run
+    const caught = getNearbyTrails(39.97, -105.28, 25).catch(e => e);
+    await jest.advanceTimersByTimeAsync(14999);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(1);
+    expect((await caught).message).toMatch('TrailAPI took too long to respond');
+    expect(global.fetch.mock.calls[0][1].signal.aborted).toBe(true);
+  });
+
+  test('a timeout falls back to the saved copy', async () => {
+    mockFetch(listJson);
+    await getNearbyTrails(39.97, -105.28, 25);
+
+    jest.useFakeTimers();
+    hangingFetch();
+    const promise = getNearbyTrails(39.97, -105.28, 25, { force: true });
+    await jest.advanceTimersByTimeAsync(15000);
+    const result = await promise;
+    expect(result.stale).toBe(true);
+    expect(result.data[0].name).toBe('Mesa Trail');
+  });
+
+  test('a normal response clears the timer', async () => {
+    jest.useFakeTimers();
+    mockFetch(listJson);
+    const result = await getNearbyTrails(39.97, -105.28, 25);
+    expect(result.fromCache).toBe(false);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+});

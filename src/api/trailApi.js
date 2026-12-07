@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { API_KEY, API_HOST, BASE_URL, CACHE_TTL_MS } from '../config';
+import { API_KEY, API_HOST, BASE_URL, CACHE_TTL_MS, REQUEST_TIMEOUT_MS } from '../config';
 
 /*
  * TrailAPI (on RapidAPI) endpoints used by the app:
@@ -10,7 +10,8 @@ import { API_KEY, API_HOST, BASE_URL, CACHE_TTL_MS } from '../config';
  * The free plan has a request limit, so every response is saved in
  * AsyncStorage with a timestamp. We only hit the network again when the saved
  * copy is older than the TTL. If the request fails (offline, server error,
- * rate limited) we fall back to the saved copy, even if it's old.
+ * rate limited, or no answer within REQUEST_TIMEOUT_MS) we fall back to the
+ * saved copy, even if it's old.
  */
 
 const CACHE_PREFIX = 'cache:';
@@ -45,6 +46,42 @@ async function saveToCache(path, params, data) {
 }
 
 /*
+ * fetch() has no time limit, so a request that never answers would leave the
+ * screen spinning forever. This gives up after `ms`: it aborts the request
+ * and rejects with a readable error. Reading the body (response.json()) is
+ * covered by the same limit.
+ */
+async function fetchJsonWithTimeout(url, options, ms) {
+  const controller = new AbortController();
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('TrailAPI took too long to respond. Pull down to try again.'));
+    }, ms);
+  });
+  const request = (async () => {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    if (response.status === 429) {
+      throw new Error('Rate limit reached, try again later');
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('API key rejected: check TRAIL_API_KEY in .env');
+    }
+    if (!response.ok) {
+      throw new Error('Request failed: ' + response.status);
+    }
+    return response.json();
+  })();
+  try {
+    return await Promise.race([request, timeout]);
+  } finally {
+    clearTimeout(timer);
+    request.catch(() => {}); // ignore the aborted request's own error
+  }
+}
+
+/*
  * Returns { data, savedAt, fromCache, stale }.
  *   fromCache: true if we didn't call the API
  *   stale:     true if the API failed and we're showing an old saved copy
@@ -66,21 +103,13 @@ export async function fetchWithCache(
 
   let json;
   try {
-    const response = await fetch(url, {
-      headers: { 'X-RapidAPI-Key': API_KEY, 'X-RapidAPI-Host': API_HOST },
-    });
-    if (response.status === 429) {
-      throw new Error('Rate limit reached, try again later');
-    }
-    if (response.status === 401 || response.status === 403) {
-      throw new Error('API key rejected: check TRAIL_API_KEY in .env');
-    }
-    if (!response.ok) {
-      throw new Error('Request failed: ' + response.status);
-    }
-    json = await response.json();
+    json = await fetchJsonWithTimeout(
+      url,
+      { headers: { 'X-RapidAPI-Key': API_KEY, 'X-RapidAPI-Host': API_HOST } },
+      REQUEST_TIMEOUT_MS,
+    );
   } catch (e) {
-    // Offline, rate limited or server error: use the old copy if we have one.
+    // Offline, timed out, rate limited or server error: use the old copy if we have one.
     if (cached) {
       return { ...cached, fromCache: true, stale: true };
     }
