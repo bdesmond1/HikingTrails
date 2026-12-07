@@ -76,3 +76,8 @@ yarn-error.log
 
 # Secrets (API keys)
 .env
+
+# Project files
+FinalProjProposal.docx
+HikingTrailsApp.pptx
+WireFrame.pdf
