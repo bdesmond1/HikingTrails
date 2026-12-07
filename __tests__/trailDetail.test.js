@@ -11,11 +11,6 @@ jest.mock('../src/api/trailApi', () => ({ getTrail: jest.fn() }));
 jest.mock('@react-navigation/native', () => ({
   useFocusEffect: cb => require('react').useEffect(cb, [cb]),
 }));
-jest.mock('react-native-safe-area-context', () => {
-  const { View } = require('react-native');
-  return { SafeAreaView: View };
-});
-
 const { act } = ReactTestRenderer;
 
 const trail = {

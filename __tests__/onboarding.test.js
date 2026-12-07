@@ -5,11 +5,6 @@ import OnboardingScreen from '../src/screens/OnboardingScreen';
 import { validateUser, isUserValid } from '../src/components/UserForm';
 import { getUser } from '../src/storage/user';
 
-jest.mock('react-native-safe-area-context', () => {
-  const { View } = require('react-native');
-  return { SafeAreaView: View };
-});
-
 const { act } = ReactTestRenderer;
 const valid = { firstName: 'Sam', lastName: 'Rivera', age: '28', experienceLevel: 'Beginner' };
 
