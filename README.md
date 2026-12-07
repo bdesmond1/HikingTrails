@@ -1,4 +1,4 @@
-# HikeTrails 🥾
+# HikingTrails 🥾
 
 HikeTrails is my final project for this class. It's a React Native app that finds hiking trails
 near you and lets you keep a log of the hikes you've done. The trail info comes from
