@@ -93,7 +93,7 @@ Set the emulator's location in **⋯ (Extended controls) → Location**.
 
 ## Tests and linting
 ```sh
-npm test           # Jest: 76 tests across 11 files
+npm test           # Jest: 77 tests across 11 files
 npm run lint       # ESLint
 npx tsc --noEmit   # type check
 ```

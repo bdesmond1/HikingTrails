@@ -71,8 +71,10 @@ export default function LogHikeScreen({ route, navigation }) {
 
   // ---------- Date ----------
 
-  const onDateChange = (event, date) => {
-    if (event?.type !== 'dismissed' && date) setHikeDate(date);
+  // Called only when a date is picked. Closing the picker without picking
+  // (onDismiss) keeps the current date, so we don't need a handler for it.
+  const onDateValueChange = (event, date) => {
+    if (date) setHikeDate(date);
   };
 
   // iOS shows the picker inline; Android opens a dialog.
@@ -81,7 +83,7 @@ export default function LogHikeScreen({ route, navigation }) {
       value: hikeDate,
       mode: 'date',
       maximumDate: new Date(),
-      onChange: onDateChange,
+      onValueChange: onDateValueChange,
     });
 
   // ---------- Photo ----------
@@ -152,7 +154,7 @@ export default function LogHikeScreen({ route, navigation }) {
               mode="date"
               display="compact"
               maximumDate={new Date()}
-              onChange={onDateChange}
+              onValueChange={onDateValueChange}
               accentColor={colors.primary}
               testID="hikeDate"
             />

@@ -5,6 +5,7 @@ import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { copyFile } from '@dr.pogodin/react-native-fs';
 import LogHikeScreen from '../src/screens/LogHikeScreen';
 import StarRating from '../src/components/StarRating';
+import { formatHikeDate } from '../src/utils/date';
 import { getHikes } from '../src/storage/hikes';
 
 const { act } = ReactTestRenderer;
@@ -65,7 +66,7 @@ test('Save is disabled until a rating and difficulty match are chosen', async ()
 test('saving stores the HikeLog and goes to My Hikes', async () => {
   const { byId, press, navigation } = await render();
   const date = new Date('2026-11-20T15:00:00.000Z');
-  await act(async () => byId('hikeDate').props.onChange({ type: 'set' }, date));
+  await act(async () => byId('hikeDate').props.onValueChange({ type: 'set' }, date));
   await press('takePhoto');
   await press('star-5');
   await act(async () => byId('difficultyMatch').props.onValueChange('Matched'));
@@ -89,11 +90,40 @@ test('saving stores the HikeLog and goes to My Hikes', async () => {
   expect(navigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'MyHikes' });
 });
 
-test('dismissing the date picker keeps the old date', async () => {
+test('date picker uses onValueChange, not the deprecated onChange', async () => {
   const { byId } = await render();
-  const before = byId('hikeDate').props.value;
-  await act(async () => byId('hikeDate').props.onChange({ type: 'dismissed' }, new Date(0)));
+  const picker = byId('hikeDate');
+  // onChange is deprecated in datetimepicker 9.x and logs a warning
+  expect(picker.props.onChange).toBeUndefined();
+  const before = picker.props.value;
+  // No date (nothing picked) keeps the current date
+  await act(async () => picker.props.onValueChange({ type: 'set' }, undefined));
   expect(byId('hikeDate').props.value).toBe(before);
+});
+
+test('Android date dialog uses onValueChange', async () => {
+  const { Platform } = require('react-native');
+  const { DateTimePickerAndroid } = require('@react-native-community/datetimepicker');
+  const originalOS = Platform.OS;
+  Platform.OS = 'android';
+  try {
+    const { byId } = await render();
+    act(() => {
+      byId('hikeDate').props.onPress();
+    });
+    const options = DateTimePickerAndroid.open.mock.calls[0][0];
+    expect(options.onChange).toBeUndefined();
+    const picked = new Date('2026-10-10T12:00:00.000Z');
+    await act(async () => options.onValueChange({ type: 'set' }, picked));
+    expect(DateTimePickerAndroid.open).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: 'date', value: expect.any(Date) }),
+    );
+    // The button now shows the picked date
+    const label = byId('hikeDate').findAll(n => n.type === 'Text')[0].props.children;
+    expect(label).toBe(formatHikeDate(picked));
+  } finally {
+    Platform.OS = originalOS;
+  }
 });
 
 test('photo: library, remove, and cancel', async () => {
