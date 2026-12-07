@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import StarRating from '../components/StarRating';
 import ConfirmModal from '../components/ConfirmModal';
 import { getHikes, deleteHike } from '../storage/hikes';
+import { photoUriFor } from '../storage/photos';
 import { DIFFICULTY_MATCH } from '../constants';
 import { formatHikeDate } from '../utils/date';
 import { colors } from '../theme';
@@ -27,7 +28,7 @@ function HikeRow({ hike, onLongPress }) {
       testID={`hike-${hike.hikeId}`}
     >
       {hike.photoUri ? (
-        <Image source={{ uri: hike.photoUri }} style={styles.photo} />
+        <Image source={{ uri: photoUriFor(hike.photoUri) }} style={styles.photo} />
       ) : (
         <View style={[styles.photo, styles.noPhoto]}>
           <Text style={styles.noPhotoText}>🥾</Text>
