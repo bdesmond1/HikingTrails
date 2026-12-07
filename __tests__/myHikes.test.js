@@ -77,7 +77,9 @@ test('lists hikes newest first with name, date, rating and difficulty match', as
   expect(all).toContain('2 hikes');
   expect(all).toMatch(/Nov 1, 2026|1 Nov 2026/);
   const images = mounted.root.findAll(n => n.type === 'Image');
-  expect(images.map(i => i.props.source)).toEqual([{ uri: 'file:///p.jpg' }]);
+  // The photo is shown from its permanent copy in Documents
+  expect(images).toHaveLength(1);
+  expect(images[0].props.source.uri).toMatch(/^file:\/\/\/app\/Documents\/hike-photos\/.+\.jpg$/);
 });
 
 test('long press asks to delete; Delete removes the hike', async () => {

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import { copyFile } from '@dr.pogodin/react-native-fs';
 import LogHikeScreen from '../src/screens/LogHikeScreen';
 import StarRating from '../src/components/StarRating';
 import { getHikes } from '../src/storage/hikes';
@@ -76,13 +77,15 @@ test('saving stores the HikeLog and goes to My Hikes', async () => {
     trailId: '12345',
     trailName: 'Mesa Trail',
     hikeDate: '2026-11-20T15:00:00.000Z',
-    photoUri: 'file:///camera.jpg',
+    // copied out of the temporary folder into Documents/hike-photos
+    photoUri: expect.stringMatching(/^hike-photos\/.+\.jpg$/),
     userRating: 5,
     listedDifficulty: 'Intermediate',
     difficultyMatch: 'Matched',
     notes: 'Windy at the top.',
   });
   expect(hike.hikeId).toBeTruthy();
+  expect(copyFile).toHaveBeenCalledWith('file:///camera.jpg', `/app/Documents/${hike.photoUri}`);
   expect(navigation.navigate).toHaveBeenCalledWith('Tabs', { screen: 'MyHikes' });
 });
 
